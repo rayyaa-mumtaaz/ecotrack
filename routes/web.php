@@ -68,6 +68,7 @@ Route::middleware(['auth', 'idle'])->group(function () {
         // Modul 4 — CRUD setoran + ubah status (petugas hanya drop point-nya; diatur di controller)
         Route::resource('deposits', DepositController::class);
         Route::patch('/deposits/{deposit}/status', [DepositController::class, 'updateStatus'])->name('deposits.status');
+        Route::get('/deposits/{deposit}/receipt', [DepositController::class, 'receipt'])->name('deposits.receipt'); // bukti setoran PDF
 
         // Modul 5 — Pengangkutan + tandai diserahkan ke mitra
         Route::resource('pickups', PickupController::class);
@@ -84,6 +85,7 @@ Route::middleware(['auth', 'idle'])->group(function () {
         // Modul 4 — Riwayat setoran milik sendiri
         Route::get('/my-deposits', [DepositHistoryController::class, 'index'])->name('my-deposits.index');
         Route::get('/my-deposits/{deposit}', [DepositHistoryController::class, 'show'])->name('my-deposits.show');
+        Route::get('/my-deposits/{deposit}/receipt', [DepositHistoryController::class, 'receipt'])->name('my-deposits.receipt'); // bukti setoran PDF
 
         // Modul 2 — Daftar kategori
         Route::get('/categories', [UserCategoryController::class, 'index'])->name('categories.index');

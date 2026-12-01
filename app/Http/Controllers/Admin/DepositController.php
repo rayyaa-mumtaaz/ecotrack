@@ -8,6 +8,7 @@ use App\Models\Deposit;
 use App\Models\DepositItem;
 use App\Models\DropPoint;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -159,6 +160,20 @@ class DepositController extends Controller
 
         return redirect()->route('admin.deposits.index')
             ->with('success', "Setoran {$deposit->deposit_number} berhasil dihapus.");
+    }
+
+    /**
+     * Unduh bukti setoran PDF. File dibuat saat diunduh, tidak disimpan di server.
+     */
+    public function receipt(Request $request, Deposit $deposit)
+    {
+        $this->authorizeDropPoint($request, $deposit);
+
+        $deposit->load(['user', 'dropPoint', 'receiver', 'items.category']);
+
+        return Pdf::loadView('deposits.receipt-pdf', ['deposit' => $deposit, 'printedAt' => now()->format('d/m/Y H:i')])
+            ->setPaper('a4')
+            ->download("bukti-setoran-{$deposit->deposit_number}.pdf");
     }
 
     /**
