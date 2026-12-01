@@ -5,6 +5,7 @@
 @section('content')
     <x-page-header :title="$deposit->deposit_number" :description="'Disetor ' . $deposit->deposit_date->format('d/m/Y') . ' di ' . $deposit->dropPoint->name">
         <x-button variant="secondary" :href="route('my-deposits.index')">Kembali</x-button>
+        <x-button :href="route('my-deposits.receipt', $deposit)">Unduh Bukti</x-button>
     </x-page-header>
 
     <div class="grid gap-6 lg:grid-cols-3">

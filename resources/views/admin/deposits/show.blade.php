@@ -5,6 +5,7 @@
 @section('content')
     <x-page-header :title="$deposit->deposit_number" :description="'Setoran ' . $deposit->user->name">
         <x-button variant="secondary" :href="route('admin.deposits.index')">Kembali</x-button>
+        <x-button variant="secondary" :href="route('admin.deposits.receipt', $deposit)">Cetak Bukti</x-button>
         @if ($deposit->isEditable())
             <x-button :href="route('admin.deposits.edit', $deposit)">Ubah</x-button>
         @endif
