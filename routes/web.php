@@ -32,6 +32,13 @@ Route::redirect('/', '/login');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+
+    // Modul 1 — Registrasi penyetor (tamu). Dibatasi 6 percobaan per menit per IP
+    // karena endpoint ini membuat akun tanpa persetujuan admin.
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])
+        ->middleware('throttle:6,1')
+        ->name('register.store');
 });
 
 Route::middleware(['auth', 'idle'])->group(function () {

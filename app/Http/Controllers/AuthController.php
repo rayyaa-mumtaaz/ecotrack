@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,6 +14,43 @@ class AuthController extends Controller
     public function showLogin()
     {
         return view('auth.login');
+    }
+
+    /**
+     * Menampilkan form registrasi penyetor.
+     */
+    public function showRegister()
+    {
+        return view('auth.register');
+    }
+
+    /**
+     * Memproses registrasi mandiri. Akun yang dibuat selalu memiliki role penyetor (user);
+     * akun petugas dan superadmin hanya dapat dibuat superadmin lewat Kelola Pengguna.
+     */
+    public function register(Request $request)
+    {
+        // Hanya name, email, dan password yang diambil. Role tidak pernah dibaca dari input
+        // karena kolom role ada di $fillable model User.
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $user = User::create([
+            ...$data,
+            'role' => User::ROLE_USER,
+        ]);
+
+        // Langsung login setelah mendaftar (tanpa "remember me", sama seperti login biasa)
+        Auth::login($user);
+
+        // Cegah session fixation
+        $request->session()->regenerate();
+
+        return redirect(self::homeRoute())
+            ->with('success', "Registrasi berhasil. Selamat datang, {$user->name}!");
     }
 
     /**
