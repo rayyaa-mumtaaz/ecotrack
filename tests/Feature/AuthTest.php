@@ -97,4 +97,52 @@ class AuthTest extends TestCase
 
         $this->assertGuest();
     }
+
+    // Stage 7.3 — batas percobaan login (5 kali gagal per email + IP)
+
+    public function test_login_is_locked_after_five_failed_attempts(): void
+    {
+        $user = $this->penyetor();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', ['email' => $user->email, 'password' => 'salah']);
+        }
+
+        // Percobaan ke-6 ditolak walaupun password benar
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_lockout_does_not_block_other_accounts_on_same_ip(): void
+    {
+        $a = $this->penyetor();
+        $b = $this->penyetor();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', ['email' => $a->email, 'password' => 'salah']);
+        }
+
+        $this->post('/login', ['email' => $b->email, 'password' => 'password']);
+
+        $this->assertAuthenticatedAs($b);
+    }
+
+    public function test_successful_login_resets_failed_attempts(): void
+    {
+        $user = $this->penyetor();
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->post('/login', ['email' => $user->email, 'password' => 'salah']);
+        }
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+        $this->assertAuthenticatedAs($user);
+        $this->post('/logout');
+
+        // Hitungan kembali dari awal: sisa 4 setelah 1 kali gagal
+        $this->post('/login', ['email' => $user->email, 'password' => 'salah'])
+            ->assertSessionHasErrors(['email' => 'Email atau password salah. Sisa percobaan: 4.']);
+    }
 }
