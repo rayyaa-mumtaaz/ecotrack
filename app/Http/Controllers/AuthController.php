@@ -114,7 +114,7 @@ class AuthController extends Controller
      */
     private function throttleKey(Request $request): string
     {
-    return 'login|'.$request->ip();
+        return Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());
     }
 
     /**
