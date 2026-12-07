@@ -12,6 +12,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DropPointMapController;
 use App\Http\Controllers\User\CategoryController as UserCategoryController;
 use App\Http\Controllers\User\DepositHistoryController;
+use App\Http\Controllers\User\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -93,6 +94,13 @@ Route::middleware(['auth', 'idle'])->group(function () {
         Route::get('/my-deposits', [DepositHistoryController::class, 'index'])->name('my-deposits.index');
         Route::get('/my-deposits/{deposit}', [DepositHistoryController::class, 'show'])->name('my-deposits.show');
         Route::get('/my-deposits/{deposit}/receipt', [DepositHistoryController::class, 'receipt'])->name('my-deposits.receipt'); // bukti setoran PDF
+
+        // Modul 1 — Profil & ganti password penyetor
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+            ->middleware('throttle:6,1')
+            ->name('profile.password');
 
         // Modul 2 — Daftar kategori
         Route::get('/categories', [UserCategoryController::class, 'index'])->name('categories.index');
